@@ -10,19 +10,129 @@ class MeuApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Contador Personalizado',
-      debugShowCheckedModeBanner: false, // Remove a faixa "debug"
+      title: 'Contador (layout estilo tutorial)',
+      debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.teal,
-          brightness: Brightness.dark, // Tema escuro definido corretamente
-        ),
-        useMaterial3: true, // Material Design 3
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.purple),
+        useMaterial3: true,
       ),
       home: const PaginaInicial(),
     );
   }
 }
+
+/// ---------- Widgets reutilizáveis (estilo tutorial) ----------
+
+class TitleSection extends StatelessWidget {
+  final int count;
+  const TitleSection({super.key, required this.count});
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Card(
+      elevation: 3,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 18.0, horizontal: 16.0),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Quantidade de cliques',
+                    style: TextStyle(
+                      fontSize: 18,
+                      color: colorScheme.onSurface,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    '$count',
+                    style: TextStyle(
+                      fontSize: 42,
+                      fontWeight: FontWeight.bold,
+                      color: colorScheme.primary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            // um pequeno indicador à direita (opcional)
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.touch_app, color: colorScheme.primary),
+                const SizedBox(height: 6),
+                Text(
+                  'contagem',
+                  style: TextStyle(color: colorScheme.onSurfaceVariant, fontSize: 12),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class ButtonSection extends StatelessWidget {
+  final VoidCallback onDecrement;
+  final VoidCallback onReset;
+  final VoidCallback onIncrement;
+
+  const ButtonSection({
+    super.key,
+    required this.onDecrement,
+    required this.onReset,
+    required this.onIncrement,
+  });
+
+  Widget _buildButtonColumn(BuildContext context, IconData icon, String label, VoidCallback onTap) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Expanded(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12.0),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 28, color: colorScheme.primary),
+              const SizedBox(height: 6),
+              Text(label, style: TextStyle(fontSize: 13, color: colorScheme.onSurfaceVariant)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      elevation: 2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6.0, horizontal: 8.0),
+        child: Row(
+          children: [
+            _buildButtonColumn(context, Icons.remove, 'Diminuir', onDecrement),
+            _buildButtonColumn(context, Icons.refresh, 'Resetar', onReset),
+            _buildButtonColumn(context, Icons.add, 'Aumentar', onIncrement),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// ---------- Página principal (stateful) ----------
 
 class PaginaInicial extends StatefulWidget {
   const PaginaInicial({super.key});
@@ -34,102 +144,65 @@ class PaginaInicial extends StatefulWidget {
 class _PaginaInicialState extends State<PaginaInicial> {
   int _contador = 0;
 
-  void _incrementar() {
-    setState(() {
-      _contador++;
-    });
-  }
-
-  void _decrementar() {
-    setState(() {
-      _contador--;
-    });
-  }
-
-  void _resetar() {
-    setState(() {
-      _contador = 0;
-    });
-  }
+  void _incrementar() => setState(() => _contador++);
+  void _decrementar() => setState(() => _contador--);
+  void _resetar() => setState(() => _contador = 0);
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Meu Contador'),
+        title: const Text('Contador - estilo tutorial'),
         centerTitle: true,
+        backgroundColor: colorScheme.surface,
+        foregroundColor: colorScheme.onSurface,
+        elevation: 1,
       ),
-      body: Center(
-        child: Container(
-          padding: const EdgeInsets.all(24),
-          decoration: BoxDecoration(
-            color: Colors.teal.shade800,
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.4),
-                blurRadius: 10,
-                offset: const Offset(0, 5),
+      body: ListView(
+        padding: const EdgeInsets.all(16.0),
+        children: [
+          // Bloco superior (pode ser imagem/ilustração)
+          Container(
+            height: 200,
+            decoration: BoxDecoration(
+              color: colorScheme.primaryContainer,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Center(
+              child: Icon(
+                Icons.flutter_dash,
+                size: 96,
+                color: colorScheme.onPrimaryContainer,
               ),
-            ],
+            ),
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              const Text(
-                'Quantidade de cliques:',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w500),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                '$_contador',
-                style: const TextStyle(
-                  fontSize: 60,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.amber,
-                ),
-              ),
-              const SizedBox(height: 20),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  ElevatedButton.icon(
-                    onPressed: _decrementar,
-                    icon: const Icon(Icons.remove),
-                    label: const Text("Diminuir"),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.redAccent,
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 12),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  ElevatedButton.icon(
-                    onPressed: _resetar,
-                    icon: const Icon(Icons.refresh),
-                    label: const Text("Resetar"),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.grey,
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 12),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  ElevatedButton.icon(
-                    onPressed: _incrementar,
-                    icon: const Icon(Icons.add),
-                    label: const Text("Aumentar"),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.green,
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 12),
-                    ),
-                  ),
-                ],
-              )
-            ],
+          const SizedBox(height: 16),
+          // Seção título (reutilizável)
+          TitleSection(count: _contador),
+          const SizedBox(height: 16),
+          // Seção de botões (reutilizável)
+          ButtonSection(
+            onDecrement: _decrementar,
+            onReset: _resetar,
+            onIncrement: _incrementar,
           ),
-        ),
+          const SizedBox(height: 20),
+          // Texto explicativo (opcional, similar à "TextSection" no tutorial)
+          Card(
+            elevation: 1,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            child: Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Text(
+                'Este layout está modularizado em seções (TitleSection e ButtonSection), '
+                'usando Row/Column/Expanded e Cards — seguindo o estilo do tutorial oficial do Flutter.',
+                style: TextStyle(color: colorScheme.onSurfaceVariant),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
